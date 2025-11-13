@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Present Tense Sentence Spinner</title>
+  <style>
+    :root {
+      --royal-blue: #002766;
+      --flag-red: #c8102e;
+      --soft-white: #f8f8ff;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --accent-gold: #f2b600;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #ffffff 0, #dde7ff 35%, #00132b 100%);
+      color: #111827;
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .app {
+      max-width: 1100px;
+      width: 100%;
+      padding: 20px;
+    }
+
+    .app-inner {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.96),
+        rgba(230, 237, 255, 0.96)
+      );
+      border-radius: 20px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.2);
+      padding: 24px 24px 28px;
+      border: 3px solid rgba(0, 39, 102, 0.3);
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .title-block h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+      color: var(--royal-blue);
+    }
+
+    .title-block p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #374151;
+    }
+
+    .uk-flag {
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: 2px solid rgba(0, 0, 0, 0.25);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .select-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+    }
+
+    select {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      background: #ffffff;
+      font-size: 0.9rem;
+    }
+
+    .info-chip {
+      font-size: 0.85rem;
+      background: rgba(0, 39, 102, 0.07);
+      border-radius: 999px;
+      padding: 4px 10px;
+      color: #111827;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.7fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 880px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .uk-flag {
+        align-self: center;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 14px 16px 16px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      color: var(--royal-blue);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2 span.emoji {
+      font-size: 1.1rem;
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      color: #4b5563;
+    }
+
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+    }
+
+    .sentence-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .slot {
+      background: #f9fafb;
+      border-radius: 14px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 8px 10px;
+      text-align: center;
+      min-height: 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .slot-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6b7280;
+    }
+
+    .slot-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #111827;
+      word-break: break-word;
+    }
+
+    .main-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease,
+        background 0.1s ease;
+    }
+
+    button.primary {
+      background: linear-gradient(
+        135deg,
+        var(--royal-blue),
+        #0050b3
+      );
+      color: white;
+      box-shadow: 0 6px 14px rgba(0, 39, 102, 0.28);
+    }
+
+    button.secondary {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: #111827;
+    }
+
+    button.ghost {
+      background: transparent;
+      border: 1px dashed rgba(15, 23, 42, 0.25);
+      color: #374151;
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .instructions {
+      font-size: 0.85rem;
+      color: #4b5563;
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 70px;
+      resize: vertical;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      background: #f9fafb;
+    }
+
+    .feedback {
+      min-height: 24px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--flag-red);
+    }
+
+    .feedback span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .feedback span::before {
+      content: "⭐";
+    }
+
+    /* Team panel */
+
+    .team-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .team-header-row .subtitle {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .current-team-line {
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .current-team-name {
+      font-weight: 700;
+      color: var(--flag-red);
+    }
+
+    .round-info {
+      font-size: 0.85rem;
+      color: #4b5563;
+      margin-bottom: 6px;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 880px) {
+      .scoreboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 580px) {
+      .scoreboard {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .team {
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .team-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .team-score-label {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .team-score {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--royal-blue);
+    }
+
+    .team.active-team {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 2px rgba(242, 182, 0, 0.3);
+      background: #fffbeb;
+    }
+
+    .team-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .badge-card {
+      margin-top: 10px;
+      border-style: dashed;
+      border-color: rgba(15, 23, 42, 0.25);
+    }
+
+    .badge-card p {
+      font-size: 0.9rem;
+      margin: 4px 0 8px;
+      color: #374151;
+    }
+
+    .badge-link {
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.2);
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #111827;
+    }
+
+    .badge-link::before {
+      content: "🏅";
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: #6b7280;
+      text-align: right;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="app-inner">
+      <header class="app-header">
+        <div class="title-block">
+          <h1>Present Tense Sentence Spinner</h1>
+          <p>
+            Spin a subject, verb and adverbial – then make a sentence in
+            <strong>Simple Present</strong> or <strong>Present Continuous</strong>.
+          </p>
+        </div>
+        <!-- Simple UK flag-style image -->
+        <svg class="uk-flag" width="110" height="70" viewBox="0 0 22 14" aria-hidden="true">
+          <rect width="22" height="14" fill="#00247d"></rect>
+          <path d="M0,0 L22,14 M22,0 L0,14" stroke="#ffffff" stroke-width="2"></path>
+          <path d="M0,0 L22,14 M22,0 L0,14" stroke="#cf142b" stroke-width="1"></path>
+          <rect x="9" width="4" height="14" fill="#ffffff"></rect>
+          <rect y="5" width="22" height="4" fill="#ffffff"></rect>
+          <rect x="10" width="2" height="14" fill="#cf142b"></rect>
+          <rect y="6" width="22" height="2" fill="#cf142b"></rect>
+        </svg>
+      </header>
+
+      <div class="top-bar">
+        <div class="select-group">
+          <label for="mode-select">Mode:</label>
+          <select id="mode-select">
+            <option value="solo">Solo</option>
+            <option value="teams" selected>Teams</option>
+          </select>
+        </div>
+
+        <div class="select-group">
+          <label for="tense-select">Tense focus:</label>
+          <select id="tense-select">
+            <option value="simple">Simple Present</option>
+            <option value="continuous">Present Continuous</option>
+            <option value="mixed">Mixed</option>
+          </select>
+        </div>
+
+        <div class="info-chip">
+          1️⃣ Spin • 2️⃣ Say/write your sentence • 3️⃣ Tap “I’m done!”
+        </div>
+      </div>
+
+      <div class="layout">
+        <!-- Left: spinner & answer -->
+        <div class="card">
+          <h2><span class="emoji">🎡</span> Sentence spinner</h2>
+          <div class="chips-row">
+            <span class="pill">Use the tense you chose above.</span>
+            <span class="pill">You can type your sentence, or just say it aloud.</span>
+          </div>
+
+          <div class="sentence-grid">
+            <div class="slot">
+              <div class="slot-label">Subject</div>
+              <div class="slot-value" id="subject-slot">–</div>
+            </div>
+            <div class="slot">
+              <div class="slot-label">Verb / action</div>
+              <div class="slot-value" id="verb-slot">–</div>
+            </div>
+            <div class="slot">
+              <div class="slot-label">Adverbial</div>
+              <div class="slot-value" id="adverb-slot">–</div>
+            </div>
+          </div>
+
+          <div class="main-buttons">
+            <button id="spin-btn" class="primary">
+              🎲 Spin a new challenge
+            </button>
+            <button id="done-btn" class="secondary">
+              ✅ I’m done with my sentence
+            </button>
+          </div>
+
+          <div class="instructions">
+            <strong>Challenge:</strong> Make a correct sentence using
+            <em>all three</em> parts and your chosen tense.
+          </div>
+
+          <textarea
+            id="sentence-input"
+            placeholder="Optional: type your sentence here..."
+          ></textarea>
+
+          <div class="feedback" id="feedback"></div>
+        </div>
+
+        <!-- Right: teams, scores, badge -->
+        <div>
+          <div id="team-panel" class="card">
+            <div class="team-header-row">
+              <h2><span class="emoji">🏰</span> Team mode</h2>
+              <div class="subtitle">
+                Teams take turns spinning. Correct = 1 point.
+              </div>
+            </div>
+
+            <div class="current-team-line">
+              Current team:
+              <span id="current-team-name" class="current-team-name"
+                >Team London</span
+              >
+            </div>
+            <div class="round-info">
+              Total challenges spun in team mode:
+              <strong><span id="question-count">0</span> / 10</strong>
+              (after 10, you unlock a badge)
+            </div>
+
+            <div class="scoreboard">
+              <div class="team active-team" data-index="0" data-default-name="Team London">
+                <div class="team-name">Team London</div>
+                <div class="team-score-label">Score</div>
+                <div class="team-score" data-score="0">0</div>
+              </div>
+              <div class="team" data-index="1" data-default-name="Team Oxford">
+                <div class="team-name">Team Oxford</div>
+                <div class="team-score-label">Score</div>
+                <div class="team-score" data-score="0">0</div>
+              </div>
+              <div class="team" data-index="2" data-default-name="Team Cambridge">
+                <div class="team-name">Team Cambridge</div>
+                <div class="team-score-label">Score</div>
+                <div class="team-score" data-score="0">0</div>
+              </div>
+            </div>
+
+            <div class="team-buttons">
+              <button id="correct-btn" class="secondary">
+                🏆 Correct answer (+1 point)
+              </button>
+              <button id="next-team-btn" class="ghost">
+                🔁 Next team’s turn
+              </button>
+            </div>
+          </div>
+
+          <div id="badge-area" class="card badge-card hidden">
+            <h2><span class="emoji">🎖️</span> Winner badge</h2>
+            <p id="winner-text">
+              After at least 10 challenges in team mode, the winner appears here.
+            </p>
+            <a
+              id="badge-link"
+              class="badge-link"
+              href="#"
+              download="winner_badge.svg"
+              style="display: none"
+            >
+              Download your badge (SVG)
+            </a>
+          </div>
+
+          <div class="footer-note">
+            Teacher tip: use the “Mixed” tense focus for extra challenge.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Data: subjects, verbs, adverbials and feedback
+    const subjects = [
+      "I",
+      "you",
+      "he",
+      "she",
+      "we",
+      "they",
+      "my best friend",
+      "our teacher",
+      "the children",
+      "my dog"
+    ];
+
+    const verbs = [
+      "play football",
+      "do homework",
+      "watch TV",
+      "read a book",
+      "ride a bike",
+      "cook dinner",
+      "listen to music",
+      "study English",
+      "use the computer",
+      "talk to friends"
+    ];
+
+    const adverbsSimple = [
+      "every day",
+      "on Mondays",
+      "at the weekend",
+      "usually",
+      "often",
+      "sometimes",
+      "never",
+      "twice a week",
+      "after school",
+      "in the morning"
+    ];
+
+    const adverbsContinuous = [
+      "now",
+      "at the moment",
+      "right now",
+      "today",
+      "this week",
+      "this afternoon",
+      "these days",
+      "currently",
+      "just now",
+      "right this minute"
+    ];
+
+    const feedbackMessages = [
+      "Nice job! Big London applause for you!",
+      "Brilliant sentence! The royals would be proud.",
+      "Fantastic! Your English is rolling like the London Eye.",
+      "Great work! Mind the gap — but not your grammar.",
+      "Super! That sentence is as strong as Tower Bridge.",
+      "Wow! You sound like a real Londoner.",
+      "Excellent! Your present tense is on the right track."
+    ];
+
+    const maxQuestionsForBadge = 10;
+
+    // Helpers
+    function randomFrom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function escapeForSvg(str) {
+      return (str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // DOM elements
+    const modeSelect = document.getElementById("mode-select");
+    const tenseSelect = document.getElementById("tense-select");
+
+    const subjectSlot = document.getElementById("subject-slot");
+    const verbSlot = document.getElementById("verb-slot");
+    const adverbSlot = document.getElementById("adverb-slot");
+
+    const spinBtn = document.getElementById("spin-btn");
+    const doneBtn = document.getElementById("done-btn");
+    const sentenceInput = document.getElementById("sentence-input");
+    const feedbackEl = document.getElementById("feedback");
+
+    const teamPanel = document.getElementById("team-panel");
+    const currentTeamNameDisplay = document.getElementById("current-team-name");
+    const questionCountEl = document.getElementById("question-count");
+    const correctBtn = document.getElementById("correct-btn");
+    const nextTeamBtn = document.getElementById("next-team-btn");
+    const badgeArea = document.getElementById("badge-area");
+    const winnerText = document.getElementById("winner-text");
+    const badgeLink = document.getElementById("badge-link");
+
+    let totalQuestionsTeamMode = 0;
+    let currentTeamIndex = 0;
+    let badgeGiven = false;
+
+    function updateModeVisibility() {
+      const mode = modeSelect.value;
+      if (mode === "teams") {
+        teamPanel.classList.remove("hidden");
+      } else {
+        teamPanel.classList.add("hidden");
+      }
+    }
+
+    function highlightActiveTeam() {
+      const teams = document.querySelectorAll(".team");
+      teams.forEach((team, index) => {
+        if (index === currentTeamIndex) {
+          team.classList.add("active-team");
+        } else {
+          team.classList.remove("active-team");
+        }
+      });
+
+      const activeTeam = teams[currentTeamIndex];
+      if (activeTeam) {
+        const nameEl = activeTeam.querySelector(".team-name");
+        currentTeamNameDisplay.textContent =
+          (nameEl && nameEl.textContent.trim()) ||
+          activeTeam.getAttribute("data-default-name") ||
+          "Team";
+      }
+    }
+
+    function showEncouragement() {
+      const msg = randomFrom(feedbackMessages);
+      feedbackEl.innerHTML = `<span>${msg}</span>`;
+    }
+
+    function spinChallenge() {
+      const tense = tenseSelect.value;
+      let adverbPool;
+
+      if (tense === "simple") {
+        adverbPool = adverbsSimple;
+      } else if (tense === "continuous") {
+        adverbPool = adverbsContinuous;
+      } else {
+        adverbPool = adverbsSimple.concat(adverbsContinuous);
+      }
+
+      const subject = randomFrom(subjects);
+      const verb = randomFrom(verbs);
+      const adverb = randomFrom(adverbPool);
+
+      subjectSlot.textContent = subject;
+      verbSlot.textContent = verb;
+      adverbSlot.textContent = adverb;
+
+      sentenceInput.value = "";
+      feedbackEl.textContent = "";
+
+      if (modeSelect.value === "teams") {
+        totalQuestionsTeamMode++;
+        if (totalQuestionsTeamMode > maxQuestionsForBadge) {
+          questionCountEl.textContent = maxQuestionsForBadge;
+        } else {
+          questionCountEl.textContent = totalQuestionsTeamMode;
+        }
+
+        if (
+          totalQuestionsTeamMode >= maxQuestionsForBadge &&
+          !badgeGiven
+        ) {
+          computeWinnerAndBadge();
+          badgeGiven = true;
+        }
+      }
+    }
+
+    function handleCorrectAnswer() {
+      if (modeSelect.value !== "teams") {
+        alert('Points are only used in "Teams" mode. Switch mode at the top.');
+        return;
+      }
+
+      const teams = document.querySelectorAll(".team");
+      const activeTeam = teams[currentTeamIndex];
+      if (!activeTeam) return;
+
+      const scoreEl = activeTeam.querySelector(".team-score");
+      let score = parseInt(scoreEl.getAttribute("data-score") || "0", 10);
+      score++;
+      scoreEl.setAttribute("data-score", String(score));
+      scoreEl.textContent = String(score);
+
+      showEncouragement();
+
+      if (
+        totalQuestionsTeamMode >= maxQuestionsForBadge &&
+        !badgeGiven
+      ) {
+        computeWinnerAndBadge();
+        badgeGiven = true;
+      }
+    }
+
+    function goToNextTeam() {
+      const teams = document.querySelectorAll(".team");
+      if (!teams.length) return;
+
+      currentTeamIndex = (currentTeamIndex + 1) % teams.length;
+      highlightActiveTeam();
+    }
+
+    function computeWinnerAndBadge() {
+      if (modeSelect.value !== "teams") return;
+
+      const teams = Array.from(document.querySelectorAll(".team"));
+      if (!teams.length) return;
+
+      let bestScore = -Infinity;
+      let winners = [];
+
+      teams.forEach((team) => {
+        const nameEl = team.querySelector(".team-name");
+        const name =
+          (nameEl && nameEl.textContent.trim()) ||
+          team.getAttribute("data-default-name") ||
+          "Team";
+        const scoreEl = team.querySelector(".team-score");
+        const score = parseInt(
+          scoreEl.getAttribute("data-score") || "0",
+          10
+        );
+
+        if (score > bestScore) {
+          bestScore = score;
+          winners = [name];
+        } else if (score === bestScore) {
+          winners.push(name);
+        }
+      });
+
+      badgeArea.classList.remove("hidden");
+
+      if (bestScore <= 0) {
+        winnerText.textContent =
+          "Game over! No points yet – but you can play another round and try again.";
+        badgeLink.style.display = "none";
+        return;
+      }
+
+      if (winners.length === 1) {
+        winnerText.textContent = `Winner after 10 challenges: ${winners[0]} with ${bestScore} point(s)!`;
+        createBadgeSvg(winners[0], bestScore);
+      } else {
+        const joined = winners.join(" & ");
+        winnerText.textContent = `It's a tie! ${joined} share the first place with ${bestScore} point(s). Everyone can download the same badge.`;
+        createBadgeSvg("All Star Teams", bestScore);
+      }
+    }
+
+    function createBadgeSvg(name, score) {
+      const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#002766"/>
+      <stop offset="45%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#c8102e"/>
+    </linearGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg)"/>
+  <rect x="25" y="25" width="650" height="400" rx="26" ry="26"
+        fill="#ffffff" fill-opacity="0.92" stroke="#002766" stroke-width="5"/>
+  <text x="50%" y="120" text-anchor="middle"
+        font-size="34" font-family="Arial, sans-serif" fill="#002766"
+        font-weight="bold">
+    Present Tense Champion
+  </text>
+  <text x="50%" y="190" text-anchor="middle"
+        font-size="30" font-family="Arial, sans-serif" fill="#c8102e"
+        font-weight="bold">
+    ${escapeForSvg(name)}
+  </text>
+  <text x="50%" y="240" text-anchor="middle"
+        font-size="22" font-family="Arial, sans-serif" fill="#002766">
+    Score: ${score} point(s)
+  </text>
+  <text x="50%" y="300" text-anchor="middle"
+        font-size="18" font-family="Arial, sans-serif" fill="#002766">
+    Simple Present & Present Continuous game
+  </text>
+  <text x="50%" y="340" text-anchor="middle"
+        font-size="16" font-family="Arial, sans-serif" fill="#111827">
+    Made in the Present Tense Sentence Spinner
+  </text>
+</svg>`;
+
+      const blob = new Blob([svg], { type: "image/svg+xml" });
+      const url = URL.createObjectURL(blob);
+      badgeLink.href = url;
+      badgeLink.download = "present_tense_winner_badge.svg";
+      badgeLink.style.display = "inline-flex";
+    }
+
+    // Event listeners
+    modeSelect.addEventListener("change", updateModeVisibility);
+    spinBtn.addEventListener("click", spinChallenge);
+    doneBtn.addEventListener("click", showEncouragement);
+    correctBtn.addEventListener("click", handleCorrectAnswer);
+    nextTeamBtn.addEventListener("click", goToNextTeam);
+
+    // Allow teacher to change team names by double-clicking
+    document.querySelectorAll(".team-name").forEach((nameEl) => {
+      nameEl.addEventListener("dblclick", () => {
+        const newName = prompt("Rename this team:", nameEl.textContent.trim());
+        if (newName && newName.trim()) {
+          nameEl.textContent = newName.trim();
+          highlightActiveTeam();
+        }
+      });
+    });
+
+    // Initial setup
+    updateModeVisibility();
+    highlightActiveTeam();
+    spinChallenge(); // start with one random challenge
+  </script>
+</body>
+</html>
